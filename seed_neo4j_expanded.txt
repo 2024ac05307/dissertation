@@ -1,0 +1,208 @@
+// ============================================================================
+// EXPANDED TELECOM RETAIL KNOWLEDGE GRAPH SEED SCRIPT
+// Grounded in Public Carrier Plan Disclosures, Retail MSRPs & Legal Terms
+// ============================================================================
+
+// 1. CONSTRAINTS & INDEXES
+CREATE CONSTRAINT rate_plan_id IF NOT EXISTS FOR (p:RatePlan) REQUIRE p.plan_id IS UNIQUE;
+CREATE CONSTRAINT device_sku IF NOT EXISTS FOR (d:Device) REQUIRE d.sku IS UNIQUE;
+CREATE CONSTRAINT tradein_tier_id IF NOT EXISTS FOR (t:TradeInTier) REQUIRE t.tier_id IS UNIQUE;
+CREATE CONSTRAINT promo_id IF NOT EXISTS FOR (pr:Promotion) REQUIRE pr.promo_id IS UNIQUE;
+CREATE CONSTRAINT perk_id IF NOT EXISTS FOR (pk:Perk) REQUIRE pk.perk_id IS UNIQUE;
+CREATE CONSTRAINT policy_clause_id IF NOT EXISTS FOR (pc:PolicyClause) REQUIRE pc.clause_id IS UNIQUE;
+
+CREATE INDEX device_model_idx IF NOT EXISTS FOR (d:Device) ON (d.model_name);
+CREATE INDEX promo_type_idx IF NOT EXISTS FOR (pr:Promotion) ON (pr.customer_type, pr.term_months);
+
+// 2. RATE PLANS (Public Verizon myPlan Pricing w/ AutoPay)
+MERGE (p1:RatePlan {plan_id: "PLAN_WELCOME"})
+SET p1.name = "Unlimited Welcome",
+    p1.monthly_price_1_line = 65.0,
+    p1.monthly_price_2_lines = 55.0,
+    p1.monthly_price_3_lines = 40.0,
+    p1.monthly_price_4_lines = 27.50,
+    p1.autopay_discount = 10.0,
+    p1.hotspot_gb = 0,
+    p1.priority_data = false,
+    p1.source_url = "https://www.verizon.com/plans/unlimited/myplan/";
+
+MERGE (p2:RatePlan {plan_id: "PLAN_PLUS"})
+SET p2.name = "Unlimited Plus",
+    p2.monthly_price_1_line = 80.0,
+    p2.monthly_price_2_lines = 70.0,
+    p2.monthly_price_3_lines = 55.0,
+    p2.monthly_price_4_lines = 42.50,
+    p2.autopay_discount = 10.0,
+    p2.hotspot_gb = 30,
+    p2.priority_data = true,
+    p2.source_url = "https://www.verizon.com/support/unlimited-plus-faqs/";
+
+MERGE (p3:RatePlan {plan_id: "PLAN_ULTIMATE"})
+SET p3.name = "Unlimited Ultimate",
+    p3.monthly_price_1_line = 95.0,
+    p3.monthly_price_2_lines = 80.0,
+    p3.monthly_price_3_lines = 65.0,
+    p3.monthly_price_4_lines = 57.50,
+    p3.autopay_discount = 10.0,
+    p3.hotspot_gb = 60,
+    p3.priority_data = true,
+    p3.source_url = "https://www.verizon.com/support/unlimited-ultimate-2-faqs/";
+
+// 3. TARGET DEVICES (16 Public Smartphones w/ 36-Month DPA)
+MERGE (d1:Device {sku: "IPH16PM-256"})  SET d1.model_name = "iPhone 16 Pro Max", d1.brand = "Apple", d1.retail_price = 1199.99, d1.monthly_dpa_36m = 33.33;
+MERGE (d2:Device {sku: "IPH16PRO-128"}) SET d2.model_name = "iPhone 16 Pro", d2.brand = "Apple", d2.retail_price = 999.99, d2.monthly_dpa_36m = 27.77;
+MERGE (d3:Device {sku: "IPH16PL-128"})  SET d3.model_name = "iPhone 16 Plus", d3.brand = "Apple", d3.retail_price = 899.99, d3.monthly_dpa_36m = 24.99;
+MERGE (d4:Device {sku: "IPH16-128"})    SET d4.model_name = "iPhone 16", d4.brand = "Apple", d4.retail_price = 829.99, d4.monthly_dpa_36m = 23.05;
+MERGE (d5:Device {sku: "IPH15-128"})    SET d5.model_name = "iPhone 15", d5.brand = "Apple", d5.retail_price = 729.99, d5.monthly_dpa_36m = 20.27;
+MERGE (d6:Device {sku: "IPH14-128"})    SET d6.model_name = "iPhone 14", d6.brand = "Apple", d6.retail_price = 629.99, d6.monthly_dpa_36m = 17.49;
+
+MERGE (d7:Device {sku: "GALAXYS25U-256"}) SET d7.model_name = "Galaxy S25 Ultra", d7.brand = "Samsung", d7.retail_price = 1299.99, d7.monthly_dpa_36m = 36.11;
+MERGE (d8:Device {sku: "GALAXYS25P-256"}) SET d8.model_name = "Galaxy S25+", d8.brand = "Samsung", d8.retail_price = 999.99, d8.monthly_dpa_36m = 27.77;
+MERGE (d9:Device {sku: "GALAXYS25-128"})  SET d9.model_name = "Galaxy S25", d9.brand = "Samsung", d9.retail_price = 799.99, d9.monthly_dpa_36m = 22.22;
+MERGE (d10:Device {sku: "GALAXYZF6-256"}) SET d10.model_name = "Galaxy Z Fold6", d10.brand = "Samsung", d10.retail_price = 1899.99, d10.monthly_dpa_36m = 52.77;
+MERGE (d11:Device {sku: "GALAXYZFL6-256"})SET d11.model_name = "Galaxy Z Flip6", d11.brand = "Samsung", d11.retail_price = 1099.99, d11.monthly_dpa_36m = 30.55;
+MERGE (d12:Device {sku: "GALAXYS24FE-128"})SET d12.model_name = "Galaxy S24 FE", d12.brand = "Samsung", d12.retail_price = 649.99, d12.monthly_dpa_36m = 18.05;
+
+MERGE (d13:Device {sku: "PIXEL9PXL-128"}) SET d13.model_name = "Pixel 9 Pro XL", d13.brand = "Google", d13.retail_price = 1099.99, d13.monthly_dpa_36m = 30.55;
+MERGE (d14:Device {sku: "PIXEL9PRO-128"}) SET d14.model_name = "Pixel 9 Pro", d14.brand = "Google", d14.retail_price = 999.99, d14.monthly_dpa_36m = 27.77;
+MERGE (d15:Device {sku: "PIXEL9-128"})    SET d15.model_name = "Pixel 9", d15.brand = "Google", d15.retail_price = 799.99, d15.monthly_dpa_36m = 22.22;
+MERGE (d16:Device {sku: "PIXEL8A-128"})   SET d16.model_name = "Pixel 8a", d16.brand = "Google", d16.retail_price = 499.99, d16.monthly_dpa_36m = 13.88;
+
+// 4. TRADE-IN TIERS (12 Eligible Trade-In Models Across 3 Conditions)
+MERGE (t1:TradeInTier {tier_id: "TIER1_GOOD"})
+SET t1.eligible_models = ["iPhone 15 Pro", "iPhone 14 Pro", "iPhone 13 Pro", "Galaxy S24", "Galaxy S23"],
+    t1.condition = "Good", t1.market_value = 320.0;
+
+MERGE (t2:TradeInTier {tier_id: "TIER1_CRACKED"})
+SET t2.eligible_models = ["iPhone 15 Pro", "iPhone 14 Pro", "iPhone 13 Pro", "Galaxy S24", "Galaxy S23"],
+    t2.condition = "Cracked", t2.market_value = 140.0;
+
+MERGE (t3:TradeInTier {tier_id: "TIER2_GOOD"})
+SET t3.eligible_models = ["iPhone 13", "iPhone 12", "Galaxy S22", "Pixel 8"],
+    t3.condition = "Good", t3.market_value = 180.0;
+
+MERGE (t4:TradeInTier {tier_id: "TIER2_CRACKED"})
+SET t4.eligible_models = ["iPhone 13", "iPhone 12", "Galaxy S22", "Pixel 8"],
+    t4.condition = "Cracked", t4.market_value = 75.0;
+
+MERGE (t5:TradeInTier {tier_id: "TIER3_GOOD"})
+SET t5.eligible_models = ["iPhone 11", "Galaxy S21", "Pixel 7"],
+    t5.condition = "Good", t5.market_value = 95.0;
+
+MERGE (t6:TradeInTier {tier_id: "ALL_BATTERY_DAMAGE"})
+SET t6.eligible_models = ["iPhone 15 Pro", "iPhone 14 Pro", "iPhone 13 Pro", "iPhone 13", "iPhone 12", "iPhone 11", "Galaxy S24", "Galaxy S23", "Galaxy S22", "Galaxy S21", "Pixel 8", "Pixel 7"],
+    t6.condition = "BatteryDamage", t6.market_value = 0.0;
+
+// 5. PROMOTIONS (10 Offers Covering Trade-In, Switcher, BOGO, and Perks)
+MERGE (pr1:Promotion {promo_id: "PROMO_ULTIMATE_1000"})
+SET pr1.name = "Up to $1,000 Off Flagship w/ Trade-In on Unlimited Ultimate", pr1.max_credit_usd = 1000.0, pr1.term_months = 36, pr1.customer_type = "Both";
+
+MERGE (pr2:Promotion {promo_id: "PROMO_PLUS_830"})
+SET pr2.name = "Up to $830 Off Flagship w/ Trade-In on Unlimited Plus", pr2.max_credit_usd = 830.0, pr2.term_months = 36, pr2.customer_type = "Both";
+
+MERGE (pr3:Promotion {promo_id: "PROMO_WELCOME_400"})
+SET pr3.name = "Up to $400 Off w/ Trade-In on Unlimited Welcome (New Line)", pr3.max_credit_usd = 400.0, pr3.term_months = 36, pr3.customer_type = "NewLine";
+
+MERGE (pr4:Promotion {promo_id: "PROMO_BOGO_700"})
+SET pr4.name = "Buy One Get $700 Off Second Flagship (New Line Req)", pr4.max_credit_usd = 700.0, pr4.term_months = 36, pr4.customer_type = "NewLine";
+
+MERGE (pr5:Promotion {promo_id: "PROMO_PIXEL_NOTRADE_800"})
+SET pr5.name = "$800 Off Pixel 9 Series (No Trade-In Required, New Line)", pr5.max_credit_usd = 800.0, pr5.term_months = 36, pr5.customer_type = "NewLine";
+
+MERGE (pr6:Promotion {promo_id: "PROMO_SAMSUNG_FOLD_1000"})
+SET pr6.name = "$1,000 Off Galaxy Z Fold6 / Flip6 w/ Trade-In on Ultimate", pr6.max_credit_usd = 1000.0, pr6.term_months = 36, pr6.customer_type = "Both";
+
+MERGE (pr7:Promotion {promo_id: "PROMO_MIDTIER_UPGRADE_300"})
+SET pr7.name = "$300 Loyalty Upgrade Credit on iPhone 14/15 or Galaxy S24 FE", pr7.max_credit_usd = 300.0, pr7.term_months = 36, pr7.customer_type = "Upgrade";
+
+MERGE (pr8:Promotion {promo_id: "PROMO_SWITCHER_200"})
+SET pr8.name = "$200 Switcher Bill Credit (Port-In Required)", pr8.max_credit_usd = 200.0, pr8.term_months = 36, pr8.customer_type = "NewLine";
+
+// 6. PERKS & POLICY CLAUSES
+MERGE (pk1:Perk {perk_id: "PERK_DISNEY"})     SET pk1.name = "Disney+, Hulu, ESPN+ (With Ads)", pk1.addon_price = 10.0, pk1.standalone_retail_value = 21.99;
+MERGE (pk2:Perk {perk_id: "PERK_HOTSPOT_100"})SET pk2.name = "100GB Mobile Hotspot", pk2.addon_price = 10.0, pk2.standalone_retail_value = 45.0;
+MERGE (pk3:Perk {perk_id: "PERK_NETFLIX_MAX"})SET pk3.name = "Netflix & Max (With Ads)", pk3.addon_price = 10.0, pk3.standalone_retail_value = 16.98;
+MERGE (pk4:Perk {perk_id: "PERK_APPLE_ONE"})  SET pk4.name = "Apple One Individual", pk4.addon_price = 10.0, pk4.standalone_retail_value = 19.95;
+
+MERGE (pc1:PolicyClause {clause_id: "CLAUSE_EARLY_PAYOFF"})
+SET pc1.section = "Trade-In Promo Reversal",
+    pc1.rule_text = "Promotional trade-in credits are applied over 36 monthly bill cycles. Paying off the Device Payment Agreement early, returning the device, or switching to an ineligible plan forfeits all remaining promotional credits.",
+    pc1.source_url = "https://www.verizon.com/support/device-trade-in-program-legal/";
+
+MERGE (pc2:PolicyClause {clause_id: "CLAUSE_BATTERY_DAMAGE"})
+SET pc2.section = "Battery Condition Rule",
+    pc2.rule_text = "Devices with a damaged battery (swelling, leaking, or too hot to touch) are ineligible for trade-in credit unless the specific promotional offer explicitly accepts devices in any condition.",
+    pc2.source_url = "https://www.verizon.com/support/device-trade-in-program-legal/";
+
+MERGE (pc3:PolicyClause {clause_id: "CLAUSE_60DAY_ACTIVE"})
+SET pc3.section = "Existing Customer 60-Day Rule",
+    pc3.rule_text = "Upgrade trade-in promotions require the trade-in device to have been active on the customer's postpaid account for at least 60 consecutive days prior to trade-in.",
+    pc3.source_url = "https://www.verizon.com/support/device-trade-in-program-legal/";
+
+MERGE (pc4:PolicyClause {clause_id: "CLAUSE_30DAY_RETURN"})
+SET pc4.section = "30-Day Return & Exchange",
+    pc4.rule_text = "Wireless devices and accessories may be returned or exchanged within 30 days of purchase, subject to a $50 restocking fee on opened devices.",
+    pc4.source_url = "https://www.verizon.com/support/return-policy/";
+
+MERGE (pc5:PolicyClause {clause_id: "CLAUSE_AUTOPAY_REQ"})
+SET pc5.section = "AutoPay Discount Requirement",
+    pc5.rule_text = "Monthly $10/line AutoPay and paper-free billing discount requires payment via checking account, debit card, or Verizon Visa Card.",
+    pc5.source_url = "https://www.verizon.com/plans/unlimited/myplan/";
+
+MERGE (pc6:PolicyClause {clause_id: "CLAUSE_ACTIVATION_FEE"})
+SET pc6.section = "Activation & Upgrade Fee",
+    pc6.rule_text = "A one-time $35 activation or upgrade fee applies per device line on the first monthly bill.",
+    pc6.source_url = "https://www.verizon.com/support/device-payment-faqs/";
+
+// 7. RELATIONSHIPS (EDGES)
+MATCH (pr1:Promotion {promo_id: "PROMO_ULTIMATE_1000"}), (p3:RatePlan {plan_id: "PLAN_ULTIMATE"}) MERGE (pr1)-[:REQUIRES_PLAN {min_lines: 1}]->(p3);
+MATCH (pr2:Promotion {promo_id: "PROMO_PLUS_830"}), (p2:RatePlan {plan_id: "PLAN_PLUS"})          MERGE (pr2)-[:REQUIRES_PLAN {min_lines: 1}]->(p2);
+MATCH (pr3:Promotion {promo_id: "PROMO_WELCOME_400"}), (p1:RatePlan {plan_id: "PLAN_WELCOME"})    MERGE (pr3)-[:REQUIRES_PLAN {min_lines: 1}]->(p1);
+MATCH (pr4:Promotion {promo_id: "PROMO_BOGO_700"}), (p2:RatePlan {plan_id: "PLAN_PLUS"})          MERGE (pr4)-[:REQUIRES_PLAN {min_lines: 2}]->(p2);
+MATCH (pr5:Promotion {promo_id: "PROMO_PIXEL_NOTRADE_800"}), (p2:RatePlan {plan_id: "PLAN_PLUS"}) MERGE (pr5)-[:REQUIRES_PLAN {min_lines: 1}]->(p2);
+MATCH (pr6:Promotion {promo_id: "PROMO_SAMSUNG_FOLD_1000"}), (p3:RatePlan {plan_id: "PLAN_ULTIMATE"}) MERGE (pr6)-[:REQUIRES_PLAN {min_lines: 1}]->(p3);
+MATCH (pr7:Promotion {promo_id: "PROMO_MIDTIER_UPGRADE_300"}), (p1:RatePlan {plan_id: "PLAN_WELCOME"}) MERGE (pr7)-[:REQUIRES_PLAN {min_lines: 1}]->(p1);
+MATCH (pr8:Promotion {promo_id: "PROMO_SWITCHER_200"}), (p2:RatePlan {plan_id: "PLAN_PLUS"})      MERGE (pr8)-[:REQUIRES_PLAN {min_lines: 1}]->(p2);
+
+// Device Applicability
+MATCH (pr:Promotion), (d:Device)
+WHERE pr.promo_id IN ["PROMO_ULTIMATE_1000", "PROMO_PLUS_830", "PROMO_WELCOME_400", "PROMO_BOGO_700", "PROMO_SWITCHER_200"]
+MERGE (pr)-[:APPLIES_TO_DEVICE]->(d);
+
+MATCH (pr5:Promotion {promo_id: "PROMO_PIXEL_NOTRADE_800"}), (d:Device) WHERE d.brand = "Google" MERGE (pr5)-[:APPLIES_TO_DEVICE]->(d);
+MATCH (pr6:Promotion {promo_id: "PROMO_SAMSUNG_FOLD_1000"}), (d:Device) WHERE d.model_name IN ["Galaxy Z Fold6", "Galaxy Z Flip6"] MERGE (pr6)-[:APPLIES_TO_DEVICE]->(d);
+MATCH (pr7:Promotion {promo_id: "PROMO_MIDTIER_UPGRADE_300"}), (d:Device) WHERE d.model_name IN ["iPhone 15", "iPhone 14", "Galaxy S24 FE", "Pixel 8a"] MERGE (pr7)-[:APPLIES_TO_DEVICE]->(d);
+
+// Trade-In Credit Matrix
+MATCH (pr1:Promotion {promo_id: "PROMO_ULTIMATE_1000"}), (t1:TradeInTier {tier_id: "TIER1_GOOD"})    MERGE (pr1)-[:REQUIRES_TRADE_IN {promo_credit_usd: 1000.0}]->(t1);
+MATCH (pr1:Promotion {promo_id: "PROMO_ULTIMATE_1000"}), (t2:TradeInTier {tier_id: "TIER1_CRACKED"}) MERGE (pr1)-[:REQUIRES_TRADE_IN {promo_credit_usd: 830.0}]->(t2);
+MATCH (pr1:Promotion {promo_id: "PROMO_ULTIMATE_1000"}), (t3:TradeInTier {tier_id: "TIER2_GOOD"})    MERGE (pr1)-[:REQUIRES_TRADE_IN {promo_credit_usd: 830.0}]->(t3);
+MATCH (pr1:Promotion {promo_id: "PROMO_ULTIMATE_1000"}), (t4:TradeInTier {tier_id: "TIER2_CRACKED"}) MERGE (pr1)-[:REQUIRES_TRADE_IN {promo_credit_usd: 415.0}]->(t4);
+MATCH (pr1:Promotion {promo_id: "PROMO_ULTIMATE_1000"}), (t5:TradeInTier {tier_id: "TIER3_GOOD"})    MERGE (pr1)-[:REQUIRES_TRADE_IN {promo_credit_usd: 415.0}]->(t5);
+
+MATCH (pr2:Promotion {promo_id: "PROMO_PLUS_830"}), (t1:TradeInTier {tier_id: "TIER1_GOOD"})         MERGE (pr2)-[:REQUIRES_TRADE_IN {promo_credit_usd: 830.0}]->(t1);
+MATCH (pr2:Promotion {promo_id: "PROMO_PLUS_830"}), (t2:TradeInTier {tier_id: "TIER1_CRACKED"})      MERGE (pr2)-[:REQUIRES_TRADE_IN {promo_credit_usd: 415.0}]->(t2);
+MATCH (pr2:Promotion {promo_id: "PROMO_PLUS_830"}), (t3:TradeInTier {tier_id: "TIER2_GOOD"})         MERGE (pr2)-[:REQUIRES_TRADE_IN {promo_credit_usd: 415.0}]->(t3);
+MATCH (pr2:Promotion {promo_id: "PROMO_PLUS_830"}), (t4:TradeInTier {tier_id: "TIER2_CRACKED"})      MERGE (pr2)-[:REQUIRES_TRADE_IN {promo_credit_usd: 200.0}]->(t4);
+MATCH (pr2:Promotion {promo_id: "PROMO_PLUS_830"}), (t5:TradeInTier {tier_id: "TIER3_GOOD"})         MERGE (pr2)-[:REQUIRES_TRADE_IN {promo_credit_usd: 200.0}]->(t5);
+
+MATCH (pr3:Promotion {promo_id: "PROMO_WELCOME_400"}), (t1:TradeInTier {tier_id: "TIER1_GOOD"})      MERGE (pr3)-[:REQUIRES_TRADE_IN {promo_credit_usd: 400.0}]->(t1);
+MATCH (pr3:Promotion {promo_id: "PROMO_WELCOME_400"}), (t3:TradeInTier {tier_id: "TIER2_GOOD"})      MERGE (pr3)-[:REQUIRES_TRADE_IN {promo_credit_usd: 200.0}]->(t3);
+MATCH (pr3:Promotion {promo_id: "PROMO_WELCOME_400"}), (t5:TradeInTier {tier_id: "TIER3_GOOD"})      MERGE (pr3)-[:REQUIRES_TRADE_IN {promo_credit_usd: 100.0}]->(t5);
+
+MATCH (pr6:Promotion {promo_id: "PROMO_SAMSUNG_FOLD_1000"}), (t1:TradeInTier {tier_id: "TIER1_GOOD"})MERGE (pr6)-[:REQUIRES_TRADE_IN {promo_credit_usd: 1000.0}]->(t1);
+MATCH (pr6:Promotion {promo_id: "PROMO_SAMSUNG_FOLD_1000"}), (t3:TradeInTier {tier_id: "TIER2_GOOD"})MERGE (pr6)-[:REQUIRES_TRADE_IN {promo_credit_usd: 800.0}]->(t3);
+
+// Stackability & Mutual Exclusions
+MATCH (pr1:Promotion {promo_id: "PROMO_ULTIMATE_1000"}), (pr8:Promotion {promo_id: "PROMO_SWITCHER_200"}) MERGE (pr1)-[:STACKABLE_WITH]->(pr8);
+MATCH (pr2:Promotion {promo_id: "PROMO_PLUS_830"}), (pr8:Promotion {promo_id: "PROMO_SWITCHER_200"})      MERGE (pr2)-[:STACKABLE_WITH]->(pr8);
+
+MATCH (pr1:Promotion {promo_id: "PROMO_ULTIMATE_1000"}), (pr4:Promotion {promo_id: "PROMO_BOGO_700"})     MERGE (pr1)-[:MUTUALLY_EXCLUSIVE_WITH]->(pr4);
+MATCH (pr2:Promotion {promo_id: "PROMO_PLUS_830"}), (pr4:Promotion {promo_id: "PROMO_BOGO_700"})          MERGE (pr2)-[:MUTUALLY_EXCLUSIVE_WITH]->(pr4);
+MATCH (pr2:Promotion {promo_id: "PROMO_PLUS_830"}), (pr5:Promotion {promo_id: "PROMO_PIXEL_NOTRADE_800"}) MERGE (pr2)-[:MUTUALLY_EXCLUSIVE_WITH]->(pr5);
+
+// Policy Governance
+MATCH (pr:Promotion), (pc1:PolicyClause {clause_id: "CLAUSE_EARLY_PAYOFF"})  MERGE (pr)-[:GOVERNED_BY]->(pc1);
+MATCH (pr:Promotion {customer_type: "Upgrade"}), (pc3:PolicyClause {clause_id: "CLAUSE_60DAY_ACTIVE"}) MERGE (pr)-[:GOVERNED_BY]->(pc3);
+MATCH (t6:TradeInTier {tier_id: "ALL_BATTERY_DAMAGE"}), (pc2:PolicyClause {clause_id: "CLAUSE_BATTERY_DAMAGE"}) MERGE (t6)-[:GOVERNED_BY]->(pc2);
+MATCH (p:RatePlan), (pc5:PolicyClause {clause_id: "CLAUSE_AUTOPAY_REQ"})    MERGE (p)-[:GOVERNED_BY]->(pc5);
